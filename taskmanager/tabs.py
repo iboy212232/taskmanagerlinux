@@ -7,10 +7,11 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QGridLayout, QHeaderView, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton,
                                QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
+from .i18n import num, tr
 from .system import autostart_entries, priority_name
 from .widgets import Graph, LiveTree, TotalsHeader, fmt_bytes, fmt_mem_mb, fmt_pct, fmt_rate_mb, fmt_uptime
 
-GROUPS = ["Aplikacje", "Procesy w tle", "Procesy systemowe"]
+GROUPS = [tr("Aplikacje"), tr("Procesy w tle"), tr("Procesy systemowe")]
 DISK_FULL = 50 * 1048576  # MB/s, przy którym komórka Dysk ma pełny kolor
 
 _icons = {}
@@ -61,7 +62,7 @@ class Footer(QWidget):
         super().__init__(parent)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(6, 4, 6, 6)
-        self.less = QPushButton("⌃ Mniej szczegółów")
+        self.less = QPushButton(tr("⌃ Mniej szczegółów"))
         self.less.setFlat(True)
         self.action = QPushButton(action_text)
         self.action.setEnabled(False)
@@ -71,7 +72,7 @@ class Footer(QWidget):
 
 
 class ProcessesTab(QWidget):
-    HEAD = ["Nazwa", "CPU", "Pamięć", "Dysk", "GPU"]
+    HEAD = [tr(h) for h in ["Nazwa", "CPU", "Pamięć", "Dysk", "GPU"]]
 
     def __init__(self):
         super().__init__()
@@ -91,7 +92,7 @@ class ProcessesTab(QWidget):
         for c in range(1, 5):
             self.tree.setColumnWidth(c, 95)
             self.tree.headerItem().setTextAlignment(c, Qt.AlignRight | Qt.AlignVCenter)
-        self.footer = Footer("Zakończ zadanie")
+        self.footer = Footer(tr("Zakończ zadanie"))
         lay.addWidget(self.tree)
         lay.addWidget(self.footer)
         self.tree.currentItemChanged.connect(lambda *_: self.footer.action.setEnabled(bool(self.selected_pids())))
@@ -169,8 +170,8 @@ class ProcessesTab(QWidget):
 
 
 class DetailsTab(QWidget):
-    HEAD = ["Nazwa", "PID", "Stan", "Nazwa użytkownika", "CPU", "Pamięć (prywatna)", "Wątki", "Priorytet",
-            "Wiersz polecenia"]
+    HEAD = [tr(h) for h in ["Nazwa", "PID", "Stan", "Nazwa użytkownika", "CPU", "Pamięć (prywatna)", "Wątki", "Priorytet",
+                            "Wiersz polecenia"]]
 
     def __init__(self):
         super().__init__()
@@ -180,7 +181,7 @@ class DetailsTab(QWidget):
         self.tree.setRootIsDecorated(False)
         for c, w in enumerate([200, 70, 110, 130, 60, 130, 60, 140, 400]):
             self.tree.setColumnWidth(c, w)
-        self.footer = Footer("Zakończ zadanie")
+        self.footer = Footer(tr("Zakończ zadanie"))
         lay.addWidget(self.tree)
         lay.addWidget(self.footer)
         self.tree.currentItemChanged.connect(lambda *_: self.footer.action.setEnabled(bool(self.selected_pids())))
@@ -196,7 +197,7 @@ class DetailsTab(QWidget):
             cmd = " ".join(p["cmdline"] or [])
             rows[p["pid"]] = {"parent": None, "text": [
                 p["name"], str(p["pid"]), p["status"], p["user"], f"{p['cpu']:.0f}".zfill(2),
-                f"{p['mem'] // 1024:,} K".replace(",", " "), str(p["threads"]), priority_name(p["nice"]), cmd],
+                num(f"{p['mem'] // 1024:,} K"), str(p["threads"]), priority_name(p["nice"]), cmd],
                 "sort": [p["name"].lower(), p["pid"], p["status"], p["user"], p["cpu"], p["mem"], p["threads"],
                          p["nice"], cmd]}
         self.tree.sync(rows)
@@ -210,7 +211,7 @@ class DetailsTab(QWidget):
 
 
 class UsersTab(QWidget):
-    HEAD = ["Użytkownik", "CPU", "Pamięć", "Dysk", "GPU"]
+    HEAD = [tr(h) for h in ["Użytkownik", "CPU", "Pamięć", "Dysk", "GPU"]]
 
     def __init__(self):
         super().__init__()
@@ -218,7 +219,7 @@ class UsersTab(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         self.tree = LiveTree(self.HEAD, right=(1, 2, 3, 4))
         self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.footer = Footer("Zakończ zadanie")
+        self.footer = Footer(tr("Zakończ zadanie"))
         lay.addWidget(self.tree)
         lay.addWidget(self.footer)
         self.tree.currentItemChanged.connect(lambda *_: self.footer.action.setEnabled(bool(self.selected_pids())))
@@ -253,7 +254,7 @@ class UsersTab(QWidget):
 
 
 class StartupTab(QWidget):
-    HEAD = ["Nazwa", "Stan", "Źródło", "Polecenie", "Plik"]
+    HEAD = [tr(h) for h in ["Nazwa", "Stan", "Źródło", "Polecenie", "Plik"]]
 
     def __init__(self):
         super().__init__()
@@ -263,7 +264,7 @@ class StartupTab(QWidget):
         self.tree.setRootIsDecorated(False)
         for c, w in enumerate([260, 90, 90, 380, 200]):
             self.tree.setColumnWidth(c, w)
-        self.footer = Footer("Wyłącz")
+        self.footer = Footer(tr("Wyłącz"))
         lay.addWidget(self.tree)
         lay.addWidget(self.footer)
         self.tree.currentItemChanged.connect(lambda *_: self._button())
@@ -272,8 +273,8 @@ class StartupTab(QWidget):
     def reload(self):
         self.entries = {e["file"]: e for e in autostart_entries()}
         self.tree.sync({k: {"parent": None, "icon": icon(e["icon"]),
-                            "text": [e["name"], ("Włączony" if e["enabled"] else "Wyłączony") if e["applies"]
-                                     else "Nie dotyczy", e["source"], e["exec"],
+                            "text": [e["name"], (tr("Włączony") if e["enabled"] else tr("Wyłączony")) if e["applies"]
+                                     else tr("Nie dotyczy"), e["source"], e["exec"],
                                      e["path"]],
                             "sort": [e["name"].lower(), e["enabled"], e["source"], e["exec"], e["path"]]}
                         for k, e in self.entries.items()})
@@ -285,13 +286,13 @@ class StartupTab(QWidget):
     def _button(self):
         e = self.current()
         self.footer.action.setEnabled(e is not None)
-        self.footer.action.setText("Włącz" if e and not e["enabled"] else "Wyłącz")
+        self.footer.action.setText(tr("Włącz") if e and not e["enabled"] else tr("Wyłącz"))
 
 
 class ServicesTab(QWidget):
-    HEAD = ["Nazwa", "PID", "Opis", "Stan", "Uruchamianie", "Zakres"]
-    STATE = {"active": "Uruchomiona", "inactive": "Zatrzymana", "failed": "Błąd", "activating": "Uruchamianie",
-             "deactivating": "Zatrzymywanie", "reloading": "Przeładowanie"}
+    HEAD = [tr(h) for h in ["Nazwa", "PID", "Opis", "Stan", "Uruchamianie", "Zakres"]]
+    STATE = {k: tr(v) for k, v in {"active": "Uruchomiona", "inactive": "Zatrzymana", "failed": "Błąd",
+             "activating": "Uruchamiana", "deactivating": "Zatrzymywanie", "reloading": "Przeładowanie"}.items()}
 
     def __init__(self):
         super().__init__()
@@ -315,7 +316,7 @@ class ServicesTab(QWidget):
                 self.data[key] = s
                 rows[key] = {"parent": None, "text": [
                     s["name"], str(s["pid"]) if s["pid"] else "", s["desc"], self.STATE.get(s["active"], s["active"]),
-                    s.get("state", ""), scope],
+                    s.get("state", ""), tr(scope)],
                     "sort": [s["name"].lower(), s["pid"], s["desc"].lower(), s["active"], s.get("state", ""), scope]}
         self.tree.sync(rows)
 
@@ -491,8 +492,8 @@ class PerformanceTab(QWidget):
 
     def update(self, snap):
         perf, st = snap["perf"], snap["static"]
-        keys = [("cpu", "CPU", st["cpu_model"]), ("mem", "Pamięć", fmt_bytes(perf["mem"]["total"]))]
-        keys += [("disk", f"Dysk {i}", st["disks"][d]["model"], d) for i, d in enumerate(perf["disks"])]
+        keys = [("cpu", "CPU", st["cpu_model"]), ("mem", tr("Pamięć"), fmt_bytes(perf["mem"]["total"]))]
+        keys += [("disk", tr("Dysk {}").format(i), st["disks"][d]["model"], d) for i, d in enumerate(perf["disks"])]
         keys += [("net", "Wi-Fi" if n["wifi"] else "Ethernet", name, name) for name, n in perf["nets"].items()]
         keys += [("gpu", f"GPU {i}", g["name"], g["key"]) for i, g in enumerate(perf["gpus"])]
         if keys != self.devkeys:
@@ -504,17 +505,17 @@ class PerformanceTab(QWidget):
     def _cpu(self, key, e, p, perf, st):
         e.graph.push(perf["cpu"])
         p.graph.push(perf["cpu"])
-        ghz = f"{perf['mhz'] / 1000:.2f} GHz".replace(".", ",") if perf["mhz"] else "—"
+        ghz = num(f"{perf['mhz'] / 1000:.2f} GHz") if perf["mhz"] else "—"
         e.sub.setText(f"{perf['cpu']:.0f}% {ghz}")
-        p.caption.setText("% wykorzystania w ciągu 60 sekund")
-        p.set_stats([("Wykorzystanie", f"{perf['cpu']:.0f}%"), ("Szybkość", ghz), ("", ""),
-                     ("Procesy", str(perf["nprocs"])), ("Wątki", str(perf["nthreads"])), ("", ""),
-                     ("Czas działania", fmt_uptime(perf["uptime"]))],
-                    [("Szybkość podstawowa", f"{st['base_mhz'] / 1000:.2f} GHz".replace(".", ",")
-                      if st["base_mhz"] else "—"), ("Gniazda", str(st["sockets"])),
-                     ("Rdzenie", str(st["cores"])), ("Procesory logiczne", str(st["logical"])),
-                     ("Wirtualizacja", "Obsługiwana" if st["virt"] else "Nieobsługiwana")]
-                    + [(f"Pamięć podręczna {k}", fmt_cache(v)) for k, v in sorted(st["caches"].items())])
+        p.caption.setText(tr("% wykorzystania w ciągu 60 sekund"))
+        p.set_stats([(tr("Wykorzystanie"), f"{perf['cpu']:.0f}%"), (tr("Szybkość"), ghz), ("", ""),
+                     (tr("Procesy"), str(perf["nprocs"])), (tr("Wątki"), str(perf["nthreads"])), ("", ""),
+                     (tr("Czas działania"), fmt_uptime(perf["uptime"]))],
+                    [(tr("Szybkość podstawowa"), num(f"{st['base_mhz'] / 1000:.2f} GHz")
+                      if st["base_mhz"] else "—"), (tr("Gniazda"), str(st["sockets"])),
+                     (tr("Rdzenie"), str(st["cores"])), (tr("Procesory logiczne"), str(st["logical"])),
+                     (tr("Wirtualizacja"), tr("Obsługiwana") if st["virt"] else tr("Nieobsługiwana"))]
+                    + [(tr("Pamięć podręczna {}").format(k), fmt_cache(v)) for k, v in sorted(st["caches"].items())])
 
     def _mem(self, key, e, p, perf, st):
         m = perf["mem"]
@@ -524,36 +525,36 @@ class PerformanceTab(QWidget):
         used, total = fmt_bytes(m["used"]).split(), fmt_bytes(m["total"])
         used = used[0] if total.endswith(" " + used[1]) else " ".join(used)  # "14,6/31,2 GB" jak w Windows
         e.sub.setText(f"{used}/{total} ({pct:.0f}%)")
-        p.caption.setText("Użycie pamięci")
-        p.set_stats([("W użyciu", fmt_bytes(m["used"])), ("Dostępne", fmt_bytes(m["avail"])), ("", ""),
-                     ("Zatwierdzone", f"{fmt_bytes(m['commit'])}/{fmt_bytes(m['commit_limit'])}"),
-                     ("Buforowane", fmt_bytes(m["cached"])),
-                     ("Plik wymiany", f"{fmt_bytes(m['swap_used'])}/{fmt_bytes(m['swap_total'])}")], [])
+        p.caption.setText(tr("Użycie pamięci"))
+        p.set_stats([(tr("W użyciu"), fmt_bytes(m["used"])), (tr("Dostępne"), fmt_bytes(m["avail"])), ("", ""),
+                     (tr("Zatwierdzone"), f"{fmt_bytes(m['commit'])}/{fmt_bytes(m['commit_limit'])}"),
+                     (tr("Buforowane"), fmt_bytes(m["cached"])),
+                     (tr("Plik wymiany"), f"{fmt_bytes(m['swap_used'])}/{fmt_bytes(m['swap_total'])}")], [])
 
     def _disk(self, key, e, p, perf, st):
         d, info = perf["disks"][key[3]], st["disks"][key[3]]
         e.graph.push(d["active"])
         p.graph.push(d["active"])
         e.sub.setText(f"{'SSD' if info['ssd'] else 'HDD'}\n{d['active']:.0f}%")
-        p.caption.setText("Czas aktywności")
-        p.set_stats([("Czas aktywności", f"{d['active']:.0f}%"),
-                     ("Średni czas odpowiedzi", f"{d['resp']:.1f} ms".replace(".", ",")), ("", ""),
-                     ("Szybkość odczytu", fmt_bytes(d["read"], True)),
-                     ("Szybkość zapisu", fmt_bytes(d["write"], True))],
-                    [("Pojemność", fmt_bytes(info["size"])), ("Typ", "SSD" if info["ssd"] else "HDD"),
-                     ("Urządzenie", "/dev/" + key[3])])
+        p.caption.setText(tr("Czas aktywności"))
+        p.set_stats([(tr("Czas aktywności"), f"{d['active']:.0f}%"),
+                     (tr("Średni czas odpowiedzi"), num(f"{d['resp']:.1f} ms")), ("", ""),
+                     (tr("Szybkość odczytu"), fmt_bytes(d["read"], True)),
+                     (tr("Szybkość zapisu"), fmt_bytes(d["write"], True))],
+                    [(tr("Pojemność"), fmt_bytes(info["size"])), (tr("Typ"), "SSD" if info["ssd"] else "HDD"),
+                     (tr("Urządzenie"), "/dev/" + key[3])])
 
     def _net(self, key, e, p, perf, st):
         n = perf["nets"][key[3]]
-        kbit = lambda b: f"{b * 8 / 1000:.0f} Kb/s" if b * 8 < 1e6 else f"{b * 8 / 1e6:.1f} Mb/s".replace(".", ",")
+        kbit = lambda b: f"{b * 8 / 1000:.0f} Kb/s" if b * 8 < 1e6 else num(f"{b * 8 / 1e6:.1f} Mb/s")
         e.graph.push(n["recv"], n["sent"])
         p.graph.push(n["recv"], n["sent"])
-        e.sub.setText(f"{key[3]}\nW: {kbit(n['sent'])} O: {kbit(n['recv'])}")
-        p.caption.setText("Przepływność (linia ciągła: odbieranie, przerywana: wysyłanie)")
-        p.set_stats([("Wysyłanie", kbit(n["sent"])), ("Odbieranie", kbit(n["recv"]))],
-                    [("Nazwa karty", key[3]), ("Typ połączenia", "Wi-Fi" if n["wifi"] else "Ethernet"),
-                     ("Szybkość łącza", f"{n['speed']} Mb/s" if n["speed"] else "—"),
-                     ("Adres IPv4", ", ".join(n["ip4"]) or "—"), ("Adres IPv6", ", ".join(n["ip6"][:2]) or "—")])
+        e.sub.setText(tr("{}\nW: {} O: {}").format(key[3], kbit(n["sent"]), kbit(n["recv"])))
+        p.caption.setText(tr("Przepływność (linia ciągła: odbieranie, przerywana: wysyłanie)"))
+        p.set_stats([(tr("Wysyłanie"), kbit(n["sent"])), (tr("Odbieranie"), kbit(n["recv"]))],
+                    [(tr("Nazwa karty"), key[3]), (tr("Typ połączenia"), "Wi-Fi" if n["wifi"] else "Ethernet"),
+                     (tr("Szybkość łącza"), f"{n['speed']} Mb/s" if n["speed"] else "—"),
+                     (tr("Adres IPv4"), ", ".join(n["ip4"]) or "—"), (tr("Adres IPv6"), ", ".join(n["ip6"][:2]) or "—")])
 
     def _gpu(self, key, e, p, perf, st):
         g = next((x for x in perf["gpus"] if x["key"] == key[3]), None)
@@ -563,10 +564,10 @@ class PerformanceTab(QWidget):
         p.graph.push(g["util"])
         temp = f" ({g['temp']} °C)" if g["temp"] is not None else ""
         e.sub.setText(f"{g['name']}\n{fmt_pct(g['util'])}{temp}")
-        p.caption.setText("Wykorzystanie")
+        p.caption.setText(tr("Wykorzystanie"))
         vram = f"{fmt_bytes(g['vram_used'])}/{fmt_bytes(g['vram_total'])}" if g["vram_total"] else "—"
-        p.set_stats([("Wykorzystanie", fmt_pct(g["util"])), ("Dedykowana pamięć GPU", vram),
-                     ("Temperatura GPU", f"{g['temp']} °C" if g["temp"] is not None else "—")], [])
+        p.set_stats([(tr("Wykorzystanie"), fmt_pct(g["util"])), (tr("Dedykowana pamięć GPU"), vram),
+                     (tr("Temperatura GPU"), f"{g['temp']} °C" if g["temp"] is not None else "—")], [])
 
 
 class CompactView(QWidget):
@@ -581,10 +582,10 @@ class CompactView(QWidget):
         lay.addWidget(self.list)
         bar = QHBoxLayout()
         bar.setContentsMargins(6, 4, 6, 6)
-        self.more_btn = QPushButton("⌄ Więcej szczegółów")
+        self.more_btn = QPushButton(tr("⌄ Więcej szczegółów"))
         self.more_btn.setFlat(True)
         self.more_btn.clicked.connect(self.more)
-        self.end = QPushButton("Zakończ zadanie")
+        self.end = QPushButton(tr("Zakończ zadanie"))
         bar.addWidget(self.more_btn)
         bar.addStretch()
         bar.addWidget(self.end)

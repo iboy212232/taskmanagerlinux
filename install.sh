@@ -10,7 +10,7 @@ if [ "${1:-}" = "--uninstall" ]; then
 fi
 
 python3 -c "import PySide6, psutil" 2>/dev/null || {
-    echo "Brak PySide6 lub psutil. Fedora: sudo dnf install python3-pyside6 python3-psutil" >&2
+    echo "PySide6 or psutil is missing. Fedora: sudo dnf install python3-pyside6 python3-psutil (see README for other systems)" >&2
     exit 1
 }
 
@@ -28,9 +28,12 @@ chmod +x "$BIN"
 cat > "$DESKTOP" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Menedżer zadań
+Name=Task Manager
+Name[pl]=Menedżer zadań
 GenericName=Task Manager
-Comment=Procesy, wydajność, autostart i usługi w stylu Windows 10
+GenericName[pl]=Menedżer zadań
+Comment=Processes, performance, startup apps and services, Windows 10 style
+Comment[pl]=Procesy, wydajność, autostart i usługi w stylu Windows 10
 Exec=$BIN
 Icon=utilities-system-monitor
 Terminal=false
@@ -39,7 +42,7 @@ Keywords=task;manager;process;menedżer;zadań;procesy;
 EOF
 
 command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$DESKTOP")" 2>/dev/null || true
-echo "Zainstalowano: $BIN i wpis w menu (Menedżer zadań)."
+echo "Installed: $BIN and a menu entry (Task Manager / Menedżer zadań)."
 
 # KDE może pamiętać kombinację dla nieaktywnej akcji. Aktywuj tylko
 # istniejące przypisanie użytkownika, bez zmieniania innych skrótów.
@@ -53,6 +56,6 @@ if [ "${XDG_CURRENT_DESKTOP:-}" = KDE ] && command -v gdbus >/dev/null; then
     action="['taskmanagerlinux.desktop', '_launch', 'Menedżer zadań', 'Uruchom Menedżer zadań']"
     if [ "$(kde_accel shortcut "$action" 2>/dev/null || true)" = '([117440512],)' ]; then
         # Qt Ctrl+Shift+Esc, flaga SetPresent
-        kde_accel setShortcut "$action" '[117440512]' 2 >/dev/null || echo "Sprawdź skróty w KDE." >&2
+        kde_accel setShortcut "$action" '[117440512]' 2 >/dev/null || echo "Check the shortcut in KDE System Settings." >&2
     fi
 fi

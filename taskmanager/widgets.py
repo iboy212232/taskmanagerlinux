@@ -5,6 +5,8 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTreeWidget, QTreeWidgetItem, QWidget
 
+from .i18n import num
+
 KEY = Qt.UserRole + 2
 
 
@@ -13,22 +15,22 @@ def fmt_bytes(n, rate=False):
         return "—"
     for unit in ("B", "KB", "MB", "GB", "TB"):
         if abs(n) < 1024 or unit == "TB":
-            s = f"{n:.1f}".replace(".", ",") if unit != "B" else str(int(n))
+            s = num(f"{n:.1f}") if unit != "B" else str(int(n))
             return f"{s} {unit}/s" if rate else f"{s} {unit}"
         n /= 1024
 
 
 def fmt_rate_mb(n):
     """Kolumna Dysk w Windows: zawsze MB/s."""
-    return "—" if n is None else f"{n / 1048576:.1f} MB/s".replace(".", ",")
+    return "—" if n is None else num(f"{n / 1048576:.1f} MB/s")
 
 
 def fmt_pct(v):
-    return "—" if v is None else f"{v:.1f}%".replace(".", ",")
+    return "—" if v is None else num(f"{v:.1f}%")
 
 
 def fmt_mem_mb(n):
-    return f"{n / 1048576:,.1f} MB".replace(",", " ").replace(".", ",")  # "11 211,8 MB" jak w Szczegółach
+    return num(f"{n / 1048576:,.1f} MB")  # "11 211,8 MB" / "11,211.8 MB"
 
 
 def fmt_uptime(sec):

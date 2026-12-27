@@ -13,12 +13,15 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBo
                                QTabWidget, QVBoxLayout, QWidget)
 
 from . import system
+from .i18n import tr
 from .sampler import NCPU, Sampler
 from .tabs import (CompactView, DetailsTab, PerformanceTab, ProcessesTab, ServicesTab, StartupTab, UsersTab,
                    descendants)
 
-SPEEDS = [("&Wysoka", 500), ("&Normalna", 1000), ("&Niska", 4000), ("W&strzymana", 0)]
-TAB_NAMES = ["Procesy", "Wydajność", "Autostart", "Użytkownicy", "Szczegóły", "Usługi"]  # bez &: kolidowały z Alt+P/W menu
+TITLE = tr("Menedżer zadań")
+
+SPEEDS = [(tr("&Wysoka"), 500), (tr("&Normalna"), 1000), (tr("&Niska"), 4000), (tr("W&strzymana"), 0)]
+TAB_NAMES = [tr("Procesy"), tr("Wydajność"), tr("Autostart"), tr("Użytkownicy"), tr("Szczegóły"), tr("Usługi")]  # bez &: kolidowały z Alt+P/W menu
 
 
 class Async(QObject):
@@ -45,7 +48,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Menedżer zadań")
+        self.setWindowTitle(TITLE)
         self.settings = QSettings("taskmanagerlinux", "taskmanager")
         self.async_ = Async()
         self.snap = None
@@ -62,7 +65,7 @@ class MainWindow(QMainWindow):
         fl = QVBoxLayout(self.full)
         fl.setContentsMargins(0, 0, 0, 0)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Wpisz nazwę lub PID, aby wyszukać (Ctrl+F)")
+        self.search.setPlaceholderText(tr("Wpisz nazwę lub PID, aby wyszukać (Ctrl+F)"))
         self.search.setClearButtonEnabled(True)
         self.search.hide()
         fl.addWidget(self.search)
@@ -100,19 +103,19 @@ class MainWindow(QMainWindow):
     # ---------- budowa UI ----------
     def _menus(self):
         mb = self.menuBar()
-        m = mb.addMenu("&Plik")
-        m.addAction("&Uruchom nowe zadanie", self.run_task)
+        m = mb.addMenu(tr("&Plik"))
+        m.addAction(tr("&Uruchom nowe zadanie"), self.run_task)
         m.addSeparator()
-        m.addAction("&Zakończ", self.close)
+        m.addAction(tr("&Zakończ"), self.close)
 
-        m = mb.addMenu("&Opcje")
-        self.on_top = m.addAction("&Zawsze na wierzchu")
+        m = mb.addMenu(tr("&Opcje"))
+        self.on_top = m.addAction(tr("&Zawsze na wierzchu"))
         self.on_top.setCheckable(True)
         self.on_top.toggled.connect(self.set_on_top)
 
-        m = mb.addMenu("&Widok")
-        m.addAction("&Odśwież teraz", self.refresh_now, QKeySequence("F5"))
-        sp = m.addMenu("&Szybkość aktualizacji")
+        m = mb.addMenu(tr("&Widok"))
+        m.addAction(tr("&Odśwież teraz"), self.refresh_now, QKeySequence("F5"))
+        sp = m.addMenu(tr("&Szybkość aktualizacji"))
         self.speed_group = QActionGroup(self)
         for name, ms in SPEEDS:
             a = sp.addAction(name)
@@ -121,12 +124,12 @@ class MainWindow(QMainWindow):
             self.speed_group.addAction(a)
         self.speed_group.triggered.connect(lambda a: self.change_speed(a.data()))
         m.addSeparator()
-        self.group_act = m.addAction("&Grupuj według typu")
+        self.group_act = m.addAction(tr("&Grupuj według typu"))
         self.group_act.setCheckable(True)
         self.group_act.setChecked(True)
         self.group_act.toggled.connect(self.set_grouping)
-        m.addAction("&Rozwiń wszystko", lambda: self.processes.tree.expandAll())
-        m.addAction("&Zwiń wszystko", lambda: self.processes.tree.collapseAll())
+        m.addAction(tr("&Rozwiń wszystko"), lambda: self.processes.tree.expandAll())
+        m.addAction(tr("&Zwiń wszystko"), lambda: self.processes.tree.collapseAll())
 
     def _shortcuts(self):
         def sc(keys, fn):
@@ -264,10 +267,10 @@ class MainWindow(QMainWindow):
             return
         if tab is self.details or tree:  # Windows pyta o potwierdzenie w Szczegółach
             p = self.snap["procs"].get(pids[0], {})
-            what = "drzewo procesów" if tree else "proces"
-            if QMessageBox.question(self, "Menedżer zadań",
-                                    f"Czy chcesz zakończyć {what} „{p.get('name', pids[0])}”?\n\n"
-                                    "Niezapisane dane mogą zostać utracone.") != QMessageBox.Yes:
+            what = "drzewo procesów" if tree else "proces"  # część klucza tłumaczenia
+            if QMessageBox.question(self, TITLE,
+                                    tr(f"Czy chcesz zakończyć {what} „{{}}”?\n\nNiezapisane dane mogą zostać utracone.")
+                                    .format(p.get("name", pids[0]))) != QMessageBox.Yes:
                 return
         denied = system.send_signal(pids, sig)
         if denied:
@@ -275,18 +278,18 @@ class MainWindow(QMainWindow):
         self.refresh.emit()
 
     def elevate(self, args):
-        if QMessageBox.question(self, "Menedżer zadań", "Ta operacja wymaga uprawnień administratora.\n"
-                                                        "Czy kontynuować?") != QMessageBox.Yes:
+        if QMessageBox.question(self, TITLE,
+                                tr("Ta operacja wymaga uprawnień administratora.\nCzy kontynuować?")) != QMessageBox.Yes:
             return
         self.async_.run(lambda: system.pkexec(args), self.result)
 
     def result(self, res, err):
         if err or (res and not res[0]):
-            self.error(str(err) if err else res[1] or "Operacja nie powiodła się")
+            self.error(str(err) if err else res[1] or tr("Operacja nie powiodła się"))
         self.refresh.emit()
 
     def error(self, msg):
-        QMessageBox.warning(self, "Menedżer zadań", msg)
+        QMessageBox.warning(self, TITLE, msg)
 
     def keyboard_menu(self):
         w = self.focusWidget()
@@ -303,24 +306,24 @@ class MainWindow(QMainWindow):
         if not p:
             return
         m = QMenu(self)
-        m.addAction("Zakończ zadanie" if tab is self.processes else "Zakończ proces", self.end_task)
-        m.addAction("Zakończ drzewo procesów", lambda: self.end_task(tree=True))
-        m.addAction("Wymuś zakończenie (SIGKILL)", lambda: self.end_task(signal.SIGKILL))
+        m.addAction(tr("Zakończ zadanie") if tab is self.processes else tr("Zakończ proces"), self.end_task)
+        m.addAction(tr("Zakończ drzewo procesów"), lambda: self.end_task(tree=True))
+        m.addAction(tr("Wymuś zakończenie (SIGKILL)"), lambda: self.end_task(signal.SIGKILL))
         m.addSeparator()
-        m.addAction("Wstrzymaj (SIGSTOP)", lambda: self.end_task(signal.SIGSTOP))
-        m.addAction("Wznów (SIGCONT)", lambda: self.end_task(signal.SIGCONT))
+        m.addAction(tr("Wstrzymaj (SIGSTOP)"), lambda: self.end_task(signal.SIGSTOP))
+        m.addAction(tr("Wznów (SIGCONT)"), lambda: self.end_task(signal.SIGCONT))
         m.addSeparator()
-        pr = m.addMenu("Ustaw priorytet")
+        pr = m.addMenu(tr("Ustaw priorytet"))
         for name, nice in system.PRIORITIES:
             a = pr.addAction(name, lambda n=nice: self.async_.run(lambda: system.renice(pid, n), self.result))
             a.setCheckable(True)
             a.setChecked(system.priority_name(p["nice"]) == name)
-        m.addAction("Ustaw koligację…", lambda: self.affinity(pid))
+        m.addAction(tr("Ustaw koligację…"), lambda: self.affinity(pid))
         m.addSeparator()
-        loc = m.addAction("Otwórz lokalizację pliku", lambda: system.open_location(p["exe"]))
+        loc = m.addAction(tr("Otwórz lokalizację pliku"), lambda: system.open_location(p["exe"]))
         loc.setEnabled(bool(p["exe"]))
         if tab is not self.details:
-            m.addAction("Przejdź do szczegółów", lambda: self.goto_details(pid))
+            m.addAction(tr("Przejdź do szczegółów"), lambda: self.goto_details(pid))
         m.exec(tab.tree.viewport().mapToGlobal(pos))
 
     def goto_details(self, pid):
@@ -334,11 +337,11 @@ class MainWindow(QMainWindow):
         except OSError as e:
             return self.error(str(e))
         d = QDialog(self)
-        d.setWindowTitle("Koligacja procesora")
+        d.setWindowTitle(tr("Koligacja procesora"))
         lay = QVBoxLayout(d)
         grid = QGridLayout()
         boxes = []
-        all_box = QCheckBox("<Wszystkie procesory>")
+        all_box = QCheckBox(tr("<Wszystkie procesory>"))
         lay.addWidget(all_box)
         for i in range(NCPU):
             b = QCheckBox(f"CPU {i}")
@@ -356,18 +359,18 @@ class MainWindow(QMainWindow):
             return
         cpus = {i for i, b in enumerate(boxes) if b.isChecked()}
         if not cpus:
-            return self.error("Proces musi mieć przypisany co najmniej jeden procesor.")
+            return self.error(tr("Proces musi mieć przypisany co najmniej jeden procesor."))
         self.async_.run(lambda: system.set_affinity(pid, cpus), self.result)
 
     def run_task(self):
-        cmd, ok = QInputDialog.getText(self, "Uruchom nowe zadanie",
-                                       "Wpisz nazwę programu, a zostanie on uruchomiony:")
+        cmd, ok = QInputDialog.getText(self, tr("Uruchom nowe zadanie"),
+                                       tr("Wpisz nazwę programu, a zostanie on uruchomiony:"))
         if not ok or not cmd.strip():
             return
         try:
             subprocess.Popen(shlex.split(cmd), start_new_session=True)
         except (OSError, ValueError) as e:
-            self.error(f"Nie można uruchomić „{cmd}”:\n{e}")
+            self.error(tr("Nie można uruchomić „{}”:\n{}").format(cmd, e))
 
     # ---------- autostart i usługi ----------
     def toggle_startup(self):
@@ -385,8 +388,8 @@ class MainWindow(QMainWindow):
         if not e:
             return
         m = QMenu(self)
-        m.addAction("Włącz" if not e["enabled"] else "Wyłącz", self.toggle_startup)
-        m.addAction("Otwórz lokalizację pliku", lambda: system.open_location(e["path"]))
+        m.addAction(tr("Włącz") if not e["enabled"] else tr("Wyłącz"), self.toggle_startup)
+        m.addAction(tr("Otwórz lokalizację pliku"), lambda: system.open_location(e["path"]))
         m.exec(self.startup.tree.viewport().mapToGlobal(pos))
 
     def service_menu(self, pos):
@@ -396,13 +399,13 @@ class MainWindow(QMainWindow):
         user = key[0] != "System"
         m = QMenu(self)
         running = s["active"] == "active"
-        for label, action, enabled in (("Uruchom", "start", not running), ("Zatrzymaj", "stop", running),
-                                       ("Uruchom ponownie", "restart", running)):
+        for label, action, enabled in ((tr("Uruchom"), "start", not running), (tr("Zatrzymaj"), "stop", running),
+                                       (tr("Uruchom ponownie"), "restart", running)):
             m.addAction(label, lambda a=action: self.async_.run(
                 lambda: system.service_action(s["name"], a, user),
                 lambda res, err: (self.result(res, err), self.load_services()))).setEnabled(enabled)
         m.addSeparator()
-        m.addAction("Przejdź do szczegółów", lambda: self.goto_details(s["pid"])).setEnabled(bool(s["pid"]))
+        m.addAction(tr("Przejdź do szczegółów"), lambda: self.goto_details(s["pid"])).setEnabled(bool(s["pid"]))
         m.exec(self.services.tree.viewport().mapToGlobal(pos))
 
     # ---------- okno ----------
@@ -449,7 +452,7 @@ def light_palette(app):
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("Menedżer zadań")
+    app.setApplicationName(TITLE)
     app.setDesktopFileName("taskmanagerlinux")
     light_palette(app)
     w = MainWindow()

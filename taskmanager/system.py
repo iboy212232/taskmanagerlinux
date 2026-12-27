@@ -4,11 +4,12 @@ import os
 import signal
 import subprocess
 
+from .i18n import tr
 from .sampler import read_desktop
 
 # Klasy priorytetu Windows -> nice w Linuksie (odwzorowanie przybliżone)
-PRIORITIES = [("Czas rzeczywisty", -20), ("Wysoki", -10), ("Powyżej normalnego", -5),
-              ("Normalny", 0), ("Poniżej normalnego", 5), ("Niski", 19)]
+PRIORITIES = [(tr(n), v) for n, v in [("Czas rzeczywisty", -20), ("Wysoki", -10), ("Powyżej normalnego", -5),
+              ("Normalny", 0), ("Poniżej normalnego", 5), ("Niski", 19)]]
 
 
 _PRIO_NAMES = {n: min(PRIORITIES, key=lambda p: abs(p[1] - n))[0] for n in range(-20, 20)}
@@ -44,7 +45,7 @@ def renice(pid, nice):
     except PermissionError:
         return pkexec(["renice", "-n", str(nice), "-p", str(pid)])
     except ProcessLookupError:
-        return False, "Proces już nie istnieje"
+        return False, tr("Proces już nie istnieje")
 
 
 def set_affinity(pid, cpus):
@@ -54,7 +55,7 @@ def set_affinity(pid, cpus):
     except PermissionError:
         return pkexec(["taskset", "-a", "-p", "-c", ",".join(map(str, sorted(cpus))), str(pid)])
     except ProcessLookupError:
-        return False, "Proces już nie istnieje"
+        return False, tr("Proces już nie istnieje")
 
 
 def open_location(path):
@@ -82,7 +83,7 @@ def autostart_entries():
                 "file": name, "path": path, "name": e.get("Name") or base.get("name") or name,
                 "exec": e.get("Exec") or base.get("exec", ""), "enabled": enabled,
                 "icon": e.get("Icon") or base.get("icon", ""),
-                "source": "Użytkownik" if d == USER_AUTOSTART else "System",
+                "source": tr("Użytkownik") if d == USER_AUTOSTART else tr("System"),
                 "only": only or base.get("only", ""),
             }
             o = entries[name]["only"]

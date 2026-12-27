@@ -14,4 +14,4 @@ if [ "${XDG_CURRENT_DESKTOP:-}" = KDE ] && command -v gdbus >/dev/null; then
     gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
         --method org.kde.KGlobalAccel.unregister taskmanagerlinux.desktop _launch >/dev/null 2>&1 || true
 fi
-echo "Odinstalowano Menedżer zadań."
+echo "Task Manager has been uninstalled."

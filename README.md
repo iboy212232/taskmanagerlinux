@@ -1,43 +1,42 @@
-# Menedżer zadań dla Linuksa
+# Task Manager for Linux
 
-Menedżer zadań, który wygląda i działa jak ten z Windows 10: te same zakładki,
-tryb „Mniej / Więcej szczegółów”, kolorowanie zużycia i te same skróty klawiszowe.
-Napisany w Pythonie (PySide6), czyta dane prosto z `/proc` i `/sys`.
+A task manager that looks and works like the one in Windows 10: the same tabs,
+the "Fewer / More details" view, usage heat colors and the same keyboard shortcuts.
+Written in Python (PySide6). It reads data straight from `/proc` and `/sys`.
 
-*A Windows 10–style Task Manager for Linux (Python + Qt). The interface is in Polish.*
+The interface is in **English** or **Polish**, chosen automatically from your system language.
 
-![Zakładka Procesy](docs/procesy.png)
+![Processes tab](docs/procesy.png)
 
-| Wydajność | Mniej szczegółów |
+| Performance | Fewer details |
 |---|---|
-| ![Zakładka Wydajność](docs/wydajnosc.png) | ![Tryb kompaktowy](docs/kompakt.png) |
+| ![Performance tab](docs/wydajnosc.png) | ![Compact view](docs/kompakt.png) |
 
-## Co potrafi
+## Features
 
-- **Procesy** pogrupowane jak w Windows: Aplikacje, Procesy w tle, Procesy systemowe.
-  Aplikacje są rozpoznawane po plikach `.desktop`, także gry ze Steama i programy Flatpak.
-- **Kolumny CPU, Pamięć, Dysk i GPU** z kolorowaniem i sumą w nagłówku.
-- **Wydajność:** wykresy z ostatnich 60 sekund dla procesora, pamięci, każdego dysku,
-  karty sieciowej i karty graficznej (NVIDIA, AMD, Intel).
-- **Autostart:** włączanie i wyłączanie programów uruchamianych przy logowaniu.
-- **Użytkownicy, Szczegóły, Usługi:** procesy według użytkownika, pełna lista z PID i priorytetem,
-  usługi systemd ze startem, zatrzymaniem i restartem.
-- **Akcje na procesach:** zakończ, zakończ drzewo, wymuś (SIGKILL), wstrzymaj i wznów,
-  zmień priorytet i koligację procesora. Dla cudzych procesów program prosi o hasło przez polkit.
-- **Lekki:** przy odświeżaniu co sekundę zużywa ok. 5% jednego rdzenia procesora.
-  Po zminimalizowaniu okna przestaje zbierać dane.
+- **Processes** grouped like in Windows: Apps, Background processes, System processes.
+  Apps are recognized from `.desktop` files, including Steam games and Flatpak apps.
+- **CPU, Memory, Disk and GPU columns** with heat colors and totals in the header.
+- **Performance:** 60-second graphs for the CPU, memory, every disk, network adapter
+  and graphics card (NVIDIA, AMD, Intel).
+- **Startup:** enable or disable apps that start when you log in.
+- **Users, Details, Services:** processes per user, a full list with PID and priority,
+  systemd services with start, stop and restart.
+- **Process actions:** end task, end process tree, force end (SIGKILL), suspend and resume,
+  set priority and processor affinity. For other users' processes it asks for your password through polkit.
+- **Lightweight:** about 5% of one CPU core at a 1-second refresh. It stops collecting data while minimized.
 
-## Wymagania
+## Requirements
 
-Python 3.10 lub nowszy, PySide6 i psutil.
+Python 3.10 or newer, PySide6 and psutil.
 
-| System | Polecenie |
+| System | Command |
 |---|---|
 | Fedora | `sudo dnf install python3-pyside6 python3-psutil` |
 | Arch Linux | `sudo pacman -S pyside6 python-psutil` |
-| Inne (pip) | `pip install --user PySide6 psutil` |
+| Other (pip) | `pip install --user PySide6 psutil` |
 
-## Instalacja
+## Installation
 
 ```bash
 git clone https://github.com/iboy212232/taskmanagerlinux.git
@@ -45,53 +44,53 @@ cd taskmanagerlinux
 ./install.sh
 ```
 
-Instalator nie potrzebuje sudo. Kopiuje program do `~/.local/lib/taskmanagerlinux`
-i dodaje „Menedżer zadań” do menu aplikacji. Po aktualizacji kodu uruchom `./install.sh` ponownie.
+The installer does not need sudo. It copies the program to `~/.local/lib/taskmanagerlinux`
+and adds "Task Manager" to your app menu. After updating the code, run `./install.sh` again.
 
-Bez instalacji, prosto z folderu:
+To run it without installing, from the project folder:
 
 ```bash
 python3 -m taskmanager
 ```
 
-### Odinstalowanie
+### Uninstalling
 
 ```bash
 ./uninstall.sh
 ```
 
-Usuwa program, wpis w menu, ustawienia programu i skrót Ctrl+Shift+Esc w KDE.
+This removes the program, the menu entry, the program's settings and the Ctrl+Shift+Esc shortcut in KDE.
 
-## Skróty klawiszowe
+## Keyboard shortcuts
 
-| Skrót | Działanie |
+| Shortcut | Action |
 |---|---|
-| Del, Alt+E | Zakończ zadanie |
-| Ctrl+Tab / Ctrl+Shift+Tab | Następna / poprzednia zakładka |
-| F5 | Odśwież teraz |
-| Ctrl+F, Esc | Szukaj po nazwie lub PID, wyczyść |
-| Shift+F10, klawisz Menu | Menu kontekstowe |
-| Alt+P / Alt+O / Alt+W | Menu Plik / Opcje / Widok |
+| Del, Alt+E | End task |
+| Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
+| F5 | Refresh now |
+| Ctrl+F, Esc | Search by name or PID, clear search |
+| Shift+F10, Menu key | Context menu |
+| Alt+F / Alt+O / Alt+V | File / Options / View menu (Polish: Alt+P / Alt+O / Alt+W) |
 
 ### Ctrl+Shift+Esc
 
-**KDE Plasma:** otwórz *Ustawienia systemowe → Klawiatura → Skróty*, dodaj aplikację
-„Menedżer zadań” i przypisz **Ctrl+Shift+Esc** do akcji uruchamiania. Jeśli skrót jest
-przypisany, ale nie działa, uruchom `./install.sh` ponownie w sesji KDE.
+**KDE Plasma:** open *System Settings → Keyboard → Shortcuts*, add the "Task Manager" app
+and assign **Ctrl+Shift+Esc** to its launch action. If the shortcut is assigned but does not work,
+run `./install.sh` again inside the KDE session.
 
-**Inne pulpity:** przypisz skrót do polecenia `~/.local/bin/taskmanagerlinux`
-w ustawieniach klawiatury swojego środowiska.
+**Other desktops:** assign a shortcut to the command `~/.local/bin/taskmanagerlinux`
+in your desktop's keyboard settings.
 
-## Różnice względem Windows
+## Differences from Windows
 
-- Nie ma zakładki „Historia aplikacji”, bo Linux nie zapisuje historii zużycia.
-- Nie ma kolumny Sieć w Procesach: ruch sieciowy na proces wymaga uprawnień roota.
-- „Pamięć” to RSS minus pamięć współdzielona, czyli przybliżenie „prywatnego zestawu roboczego”.
-- GPU na proces: NVIDIA przez NVML, AMD i Intel przez `/proc/<pid>/fdinfo`. Gdy brak danych, widać „—”.
-- Priorytety z Windows są zamienione na wartości `nice` (Wysoki = -10, Niski = 19 itd.).
+- No "App history" tab: Linux does not keep usage history.
+- No Network column in Processes: per-process network traffic needs root access.
+- "Memory" is RSS minus shared memory, an approximation of the "private working set".
+- Per-process GPU: NVIDIA through NVML, AMD and Intel through `/proc/<pid>/fdinfo`. Without data it shows "—".
+- Windows priority classes are mapped to `nice` values (High = -10, Low = 19, and so on).
 
-## Licencja
+## License
 
-[MIT + No Capture License (MITNC-1.1)](LICENSE). Licencja typu „source-available”, nie OSI Open Source.
-Pozwala na używanie, zmienianie i rozpowszechnianie kodu, ale wyklucza pewne firmy trenujące modele AI
-(szczegóły w sekcji 2 pliku `LICENSE`).
+[MIT + No Capture License (MITNC-1.1)](LICENSE). A source-available license, not OSI open source.
+You may use, modify and distribute the code, but some companies that train AI models are excluded
+(see section 2 of the `LICENSE` file).

@@ -10,14 +10,15 @@ import psutil
 from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot
 
 from .gpu import Gpu
+from .i18n import LOCALE, tr
 
 NCPU = psutil.cpu_count() or 1
 MY_UID = os.getuid()
 CLK = os.sysconf("SC_CLK_TCK")
 PAGE = os.sysconf("SC_PAGE_SIZE")
 PF_KTHREAD = 0x00200000  # pole flags w /proc/<pid>/stat
-STATES = {b"R": "Uruchomiony", b"S": "Uśpiony", b"D": "Oczekuje na we/wy", b"Z": "Zombie",
-          b"T": "Zatrzymany", b"t": "Śledzony", b"I": "Bezczynny", b"X": "Martwy"}
+STATES = {k: tr(v) for k, v in {b"R": "Uruchomiony", b"S": "Uśpiony", b"D": "Oczekuje na we/wy", b"Z": "Zombie",
+          b"T": "Zatrzymany", b"t": "Śledzony", b"I": "Bezczynny", b"X": "Martwy"}.items()}
 
 
 def _readb(path):
@@ -51,7 +52,8 @@ DESKTOP_DIRS = [os.path.expanduser("~/.local/share/applications"), "/usr/share/a
                 "/usr/local/share/applications", "/var/lib/flatpak/exports/share/applications",
                 os.path.expanduser("~/.local/share/flatpak/exports/share/applications")]
 FLATPAK_SCOPE = re.compile(r"/app-flatpak-(.+)-\d+\.scope$", re.M)
-OWN_APP = ("Menedżer zadań", "utilities-system-monitor")
+OWN_APP = (tr("Menedżer zadań"), "utilities-system-monitor")
+NAME_KEYS = [f"Name[{LOCALE}]", f"Name[{LOCALE.split('_')[0]}]"]
 
 
 def desktop_apps(cache=None):
@@ -103,8 +105,8 @@ def desktop_apps(cache=None):
 
 
 def read_desktop(path):
-    """Klucze sekcji [Desktop Entry] (bez tłumaczeń poza Name[pl])."""
-    out, section = {}, None
+    """Klucze sekcji [Desktop Entry]; Name w języku systemu (Name[pl_PL], potem Name[pl]), jak w menu pulpitu."""
+    out, names, section = {}, {}, None
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:
@@ -113,12 +115,16 @@ def read_desktop(path):
                     section = line
                 elif section == "[Desktop Entry]" and "=" in line:
                     k, v = line.split("=", 1)
-                    if k == "Name[pl]":
-                        out["Name"] = v.strip()
+                    k = k.strip()
+                    if k in NAME_KEYS:
+                        names[k] = v.strip()
                     elif "[" not in k:
-                        out.setdefault(k.strip(), v.strip())
+                        out.setdefault(k, v.strip())
     except OSError:
         pass
+    name = next((names[k] for k in NAME_KEYS if k in names), None)
+    if name:
+        out["Name"] = name
     return out
 
 
@@ -142,7 +148,7 @@ def match_app(p, apps):
     if len(cmd) > 2 and cmd[1] == "SteamLaunch":  # reaper Steama: rodzic procesów gry
         appid = next((a[6:] for a in cmd if a.startswith("AppId=")), None)
         if appid:
-            return apps.get("steam:" + appid, (f"Gra Steam ({appid})", "steam"))
+            return apps.get("steam:" + appid, (tr("Gra Steam ({})").format(appid), "steam"))
     for cand in (os.path.basename(p["exe"] or ""), p["name"], os.path.basename(cmd[0])):
         if cand.lower() in apps:
             return apps[cand.lower()]
