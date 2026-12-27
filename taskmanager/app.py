@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QThread, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBox, QGridLayout, QInputDialog,
-                               QLineEdit, QMainWindow, QMenu, QMessageBox, QStackedWidget, QStyleFactory,
+                               QLineEdit, QMainWindow, QMenu, QMessageBox, QSizePolicy, QStackedWidget, QStyleFactory,
                                QTabWidget, QVBoxLayout, QWidget)
 
 from . import system
@@ -210,6 +210,11 @@ class MainWindow(QMainWindow):
             self.processes.update(self.snap)
 
     def set_details(self, on):
+        # QStackedWidget bierze minimum ze wszystkich stron: ukryty pełny widok (~780 px) nie dałby zwęzić trybu kompaktowego
+        for page in (self.full, self.compact):
+            shown = page is (self.full if on else self.compact)
+            page.setSizePolicy(QSizePolicy.Preferred if shown else QSizePolicy.Ignored,
+                               QSizePolicy.Preferred if shown else QSizePolicy.Ignored)
         self.stack.setCurrentWidget(self.full if on else self.compact)
         self.menuBar().setVisible(on)
         if not on and self.width() > 500:
