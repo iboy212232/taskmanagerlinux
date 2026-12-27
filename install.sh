@@ -1,14 +1,12 @@
 #!/bin/sh
-# Instalacja dla bieżącego użytkownika (bez sudo). Odinstalowanie: ./install.sh --uninstall
+# Instalacja dla bieżącego użytkownika (bez sudo). Odinstalowanie: ./uninstall.sh
 set -eu
 LIB="$HOME/.local/lib/taskmanagerlinux"
 BIN="$HOME/.local/bin/taskmanagerlinux"
 DESKTOP="$HOME/.local/share/applications/taskmanagerlinux.desktop"
 
 if [ "${1:-}" = "--uninstall" ]; then
-    rm -rf "$LIB" "$BIN" "$DESKTOP"
-    echo "Odinstalowano."
-    exit 0
+    exec "$(dirname "$0")/uninstall.sh"
 fi
 
 python3 -c "import PySide6, psutil" 2>/dev/null || {

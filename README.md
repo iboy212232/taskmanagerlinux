@@ -14,7 +14,7 @@ python3 -m taskmanager
 
 Uruchom `./install.sh` bez sudo. Instalator dodaje „Menedżer zadań” do menu
 i kopiuje kod do `~/.local/lib/taskmanagerlinux`. Po zmianie kodu ponów
-instalację i otwórz program ponownie. Do usunięcia służy `./install.sh --uninstall`.
+instalację i otwórz program ponownie. Do usunięcia służy `./uninstall.sh` (usuwa też ustawienia programu i skrót Ctrl+Shift+Esc w KDE).
 
 Po zminimalizowaniu okna zbieranie danych i historia wykresów są wstrzymane.
 Po przywróceniu okna program wraca do wybranej szybkości odświeżania.
