@@ -40,7 +40,7 @@ Python 3.10 lub nowszy, PySide6 i psutil.
 ## Instalacja
 
 ```bash
-git clone https://github.com/<twoje-konto>/taskmanagerlinux.git
+git clone https://github.com/iboy212232/taskmanagerlinux.git
 cd taskmanagerlinux
 ./install.sh
 ```
